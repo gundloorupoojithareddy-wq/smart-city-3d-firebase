@@ -22,19 +22,19 @@ service cloud.firestore {
      * Authenticated users can view live data for dashboards.
      * Administrators can ingest or modify sensor data.
      */
-    match /real_time_traffic/{id} {
+    match /live_traffic/{id} {
       allow read: if isSignedIn();
-      allow write: if isSignedIn(); // Allowing signed-in users for prototyping simulation
+      allow write: if isSignedIn(); 
     }
 
-    match /real_time_air_quality/{id} {
+    match /live_air_quality/{id} {
       allow read: if isSignedIn();
-      allow write: if isSignedIn(); // Allowing signed-in users for prototyping simulation
+      allow write: if isSignedIn(); 
     }
 
-    match /alerts/{id} {
+    match /system_alerts/{id} {
       allow read: if isSignedIn();
-      allow write: if isSignedIn(); // Allowing signed-in users for prototyping simulation
+      allow write: if isSignedIn(); 
     }
 
     /**
