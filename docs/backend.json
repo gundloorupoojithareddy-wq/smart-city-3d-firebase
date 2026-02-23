@@ -1,135 +1,70 @@
+
 {
   "entities": {
-    "TrafficData": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "TrafficData",
+    "RealTimeAirQuality": {
+      "title": "RealTimeAirQuality",
       "type": "object",
-      "description": "Represents collected traffic monitoring data for a specific location and time within the smart city.",
+      "description": "Live air quality data for a specific location.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the TrafficData entity."
-        },
-        "timestamp": {
-          "type": "string",
-          "description": "The date and time when the traffic data was recorded.",
-          "format": "date-time"
-        },
-        "location": {
-          "type": "string",
-          "description": "The geographical location (e.g., intersection, street name) where the traffic data was collected."
-        },
-        "vehicleCount": {
-          "type": "number",
-          "description": "The number of vehicles detected at the specified location and time."
-        },
-        "congestionLevel": {
-          "type": "string",
-          "description": "The assessed level of traffic congestion, categorized as Low, Medium, or High."
-        }
+        "id": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "aqi": { "type": "number" },
+        "pm2_5": { "type": "number" },
+        "pm10": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "stationName": { "type": "string" }
       },
-      "required": [
-        "id",
-        "timestamp",
-        "location",
-        "vehicleCount",
-        "congestionLevel"
-      ]
+      "required": ["id", "latitude", "longitude", "aqi", "timestamp"]
     },
-    "PollutionData": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "PollutionData",
+    "RealTimeTraffic": {
+      "title": "RealTimeTraffic",
       "type": "object",
-      "description": "Represents collected air quality monitoring data for a specific location and time within the smart city.",
+      "description": "Live traffic congestion data.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the PollutionData entity."
-        },
-        "timestamp": {
-          "type": "string",
-          "description": "The date and time when the pollution data was recorded.",
-          "format": "date-time"
-        },
-        "location": {
-          "type": "string",
-          "description": "The geographical location (e.g., district, sensor station) where the pollution data was collected."
-        },
-        "aqi": {
-          "type": "number",
-          "description": "The Air Quality Index (AQI) reading at the specified location and time."
-        },
-        "pollutionLevel": {
-          "type": "string",
-          "description": "The assessed level of air pollution based on AQI, categorized as Good, Moderate, or Poor."
-        }
+        "id": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "congestion_index": { "type": "number" },
+        "speed": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "roadName": { "type": "string" }
       },
-      "required": [
-        "id",
-        "timestamp",
-        "location",
-        "aqi",
-        "pollutionLevel"
-      ]
+      "required": ["id", "latitude", "longitude", "congestion_index", "timestamp"]
+    },
+    "SmartAlert": {
+      "title": "SmartAlert",
+      "type": "object",
+      "description": "Automated system alerts based on threshold violations.",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["POLLUTION", "TRAFFIC"] },
+        "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "message": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "type", "severity", "message", "timestamp"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/traffic_data/{trafficDataId}",
-        "definition": {
-          "entityName": "TrafficData",
-          "schema": {
-            "$ref": "#/backend/entities/TrafficData"
-          },
-          "description": "Stores individual records of real-time traffic monitoring data. Documents include fields such as `timestamp`, `location`, `vehicleCount`, and `congestionLevel`. Write access to this collection is restricted to authenticated administrators, while read access is available to all authenticated users for dashboard analytics and visualization.",
-          "params": [
-            {
-              "name": "trafficDataId",
-              "description": "The unique identifier for a specific traffic data record."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/pollution_data/{pollutionDataId}",
-        "definition": {
-          "entityName": "PollutionData",
-          "schema": {
-            "$ref": "#/backend/entities/PollutionData"
-          },
-          "description": "Stores individual records of real-time air quality monitoring data. Documents include fields such as `timestamp`, `location`, `aqi`, and `pollutionLevel`. Write access to this collection is restricted to authenticated administrators, while read access is available to all authenticated users for dashboard analytics and visualization.",
-          "params": [
-            {
-              "name": "pollutionDataId",
-              "description": "The unique identifier for a specific pollution data record."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/roles_admin/{adminId}",
-        "definition": {
-          "entityName": "AdminRole",
-          "schema": {
-            "$ref": "#/backend/entities/AdminRole"
-          },
-          "description": "A dedicated collection for Database Access Control (DBAC) which holds the UIDs of users designated as administrators. Each document's ID is the Firebase Authentication UID of a user with the 'Admin' role. The mere existence of a document at `/roles_admin/{uid}` grants administrative privileges (e.g., write access to `/traffic_data` and `/pollution_data`). This structure ensures Authorization Independence by centralizing and simplifying role checks without hierarchical dependencies on other data.",
-          "params": [
-            {
-              "name": "adminId",
-              "description": "The Firebase Authentication UID of a user who has been assigned the 'Admin' role."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The recommended Firestore structure for the 'Smart City Traffic & Pollution Monitoring System' prioritizes secure, scalable, and debuggable authorization using the provided design principles. It leverages top-level collections for primary data entities and a dedicated collection for role-based access control.\n\n**Authorization Independence:** This design achieves Authorization Independence by completely segregating data access from role-based access. The `traffic_data` and `pollution_data` collections are top-level and do not rely on `get()` calls to parent documents for authorization. Instead, write access to these collections is governed by the `roles_admin` collection. An admin user's `uid` will exist as a document ID in `roles_admin`. Firebase security rules can then check `get(/databases/$(database)/documents/roles_admin/$(request.auth.uid)).exists()` to determine if a user has admin privileges. This approach ensures that data operations (creation, updates) are atomic and do not break when data hierarchies are traversed for permission checks, greatly simplifying rule debugging and improving performance.\n\n**QAPs (Rules are not Filters):** The structure directly supports the required Query Access Patterns. `traffic_data` and `pollution_data` are top-level collections, enabling straightforward queries for analytics and display. For example, retrieving traffic trends can be done with a single query on `/traffic_data` filtered by `timestamp`. Similarly, alerts based on `vehicleCount` or `aqi` can be implemented with direct `where` clauses on these collections. There is no mixing of data with different security postures within a single collection (e.g., public vs. private drafts), fulfilling the Structural Segregation mandate. All documents within `traffic_data` share the same security requirements, and likewise for `pollution_data`. This ensures that security rules do not need to act as filters to hide unauthorized data, and queries will only return data the user is permitted to see, simplifying client-side logic and enhancing security."
+    "real_time_air_quality/{id}": {
+      "schema": "#/backend/entities/RealTimeAirQuality",
+      "description": "Real-time air quality snapshots."
+    },
+    "real_time_traffic/{id}": {
+      "schema": "#/backend/entities/RealTimeTraffic",
+      "description": "Real-time traffic snapshots."
+    },
+    "alerts/{id}": {
+      "schema": "#/backend/entities/SmartAlert",
+      "description": "Automated system alerts."
+    },
+    "roles_admin/{adminId}": {
+      "schema": { "type": "object", "properties": {} },
+      "description": "Admin UIDs for write access."
+    }
   }
 }
