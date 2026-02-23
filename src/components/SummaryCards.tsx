@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -58,7 +57,7 @@ export function SummaryCards({ avgAqi, peakTraffic, trafficAlerts, pollutionAler
             <div className="text-2xl font-bold">{pollutionAlerts}</div>
             {pollutionAlerts > 0 && <Badge variant="destructive">High Risk</Badge>}
           </div>
-          <p className="text-xs text-muted-foreground">AQI > 150 detected</p>
+          <p className="text-xs text-muted-foreground">AQI &gt; 150 detected</p>
         </CardContent>
       </Card>
     </div>
