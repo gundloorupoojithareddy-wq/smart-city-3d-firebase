@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -9,29 +8,32 @@ import { PollutionChart } from "@/components/PollutionChart";
 import { City3D } from "@/components/City3D";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { simulateDataIngestion } from "@/lib/data-simulator";
 import { Button } from "@/components/ui/button";
-import { Play, Pause, Activity } from "lucide-react";
+import { Play, Pause, Activity, Lock } from "lucide-react";
 
 export default function Dashboard() {
   const db = useFirestore();
+  const { user, isUserLoading } = useUser();
   const [isSimulating, setIsSimulating] = useState(false);
 
-  // Real-time queries
-  const airQualityQuery = useMemoFirebase(() => 
-    query(collection(db, "real_time_air_quality"), orderBy("timestamp", "desc"), limit(10)),
-    [db]
-  );
-  const trafficQuery = useMemoFirebase(() => 
-    query(collection(db, "real_time_traffic"), orderBy("timestamp", "desc"), limit(10)),
-    [db]
-  );
-  const alertsQuery = useMemoFirebase(() => 
-    query(collection(db, "alerts"), orderBy("timestamp", "desc"), limit(5)),
-    [db]
-  );
+  // Guard queries until user session is ready to prevent permission errors
+  const airQualityQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(collection(db, "real_time_air_quality"), orderBy("timestamp", "desc"), limit(10));
+  }, [db, user]);
+
+  const trafficQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(collection(db, "real_time_traffic"), orderBy("timestamp", "desc"), limit(10));
+  }, [db, user]);
+
+  const alertsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(collection(db, "alerts"), orderBy("timestamp", "desc"), limit(5));
+  }, [db, user]);
 
   const { data: airData, isLoading: airLoading } = useCollection(airQualityQuery);
   const { data: trafficData, isLoading: trafficLoading } = useCollection(trafficQuery);
@@ -39,12 +41,12 @@ export default function Dashboard() {
 
   // Simulation loop
   useEffect(() => {
-    if (!isSimulating) return;
+    if (!isSimulating || !user) return;
     const interval = setInterval(() => {
       simulateDataIngestion(db);
     }, 5000);
     return () => clearInterval(interval);
-  }, [isSimulating, db]);
+  }, [isSimulating, db, user]);
 
   const latestAqi = airData?.[0]?.aqi || 45;
   const latestCongestion = trafficData?.[0]?.congestion_index || 25;
@@ -55,6 +57,17 @@ export default function Dashboard() {
   const peakTraffic = trafficData?.length 
     ? Math.max(...trafficData.map(t => t.congestion_index)) 
     : 30;
+
+  if (isUserLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <Activity className="h-10 w-10 animate-pulse text-primary" />
+          <p className="text-sm font-medium animate-pulse">Initializing Secure Pulse Link...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -102,7 +115,12 @@ export default function Dashboard() {
                 <div className="bg-card border rounded-xl p-6 flex flex-col gap-4">
                   <h3 className="text-lg font-bold">System Alerts</h3>
                   <div className="space-y-3 flex-1 overflow-auto">
-                    {alertsData?.length === 0 ? (
+                    {!user ? (
+                      <div className="flex flex-col items-center justify-center h-full gap-2 text-muted-foreground">
+                        <Lock className="h-8 w-8" />
+                        <p className="text-xs">Authenticating alerts...</p>
+                      </div>
+                    ) : alertsData?.length === 0 ? (
                       <p className="text-sm text-muted-foreground italic">No active alerts. City is stable.</p>
                     ) : (
                       alertsData?.map(alert => (
