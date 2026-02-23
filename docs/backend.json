@@ -1,10 +1,10 @@
 
 {
   "entities": {
-    "RealTimeAirQuality": {
-      "title": "RealTimeAirQuality",
+    "LiveAirQuality": {
+      "title": "LiveAirQuality",
       "type": "object",
-      "description": "Live air quality data for a specific location.",
+      "description": "Real-time air quality data from live sensors/APIs.",
       "properties": {
         "id": { "type": "string" },
         "latitude": { "type": "number" },
@@ -12,15 +12,17 @@
         "aqi": { "type": "number" },
         "pm2_5": { "type": "number" },
         "pm10": { "type": "number" },
+        "co": { "type": "number" },
+        "no2": { "type": "number" },
         "timestamp": { "type": "string", "format": "date-time" },
         "stationName": { "type": "string" }
       },
       "required": ["id", "latitude", "longitude", "aqi", "timestamp"]
     },
-    "RealTimeTraffic": {
-      "title": "RealTimeTraffic",
+    "LiveTraffic": {
+      "title": "LiveTraffic",
       "type": "object",
-      "description": "Live traffic congestion data.",
+      "description": "Real-time traffic congestion and flow data.",
       "properties": {
         "id": { "type": "string" },
         "latitude": { "type": "number" },
@@ -32,14 +34,15 @@
       },
       "required": ["id", "latitude", "longitude", "congestion_index", "timestamp"]
     },
-    "SmartAlert": {
-      "title": "SmartAlert",
+    "SystemAlert": {
+      "title": "SystemAlert",
       "type": "object",
-      "description": "Automated system alerts based on threshold violations.",
+      "description": "Automated alerts triggered by threshold violations.",
       "properties": {
         "id": { "type": "string" },
         "type": { "type": "string", "enum": ["POLLUTION", "TRAFFIC"] },
         "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "value": { "type": "number" },
         "message": { "type": "string" },
         "timestamp": { "type": "string", "format": "date-time" }
       },
@@ -50,21 +53,17 @@
     "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "real_time_air_quality/{id}": {
-      "schema": "#/backend/entities/RealTimeAirQuality",
-      "description": "Real-time air quality snapshots."
+    "live_air_quality/{id}": {
+      "schema": "#/backend/entities/LiveAirQuality",
+      "description": "Live air quality data points."
     },
-    "real_time_traffic/{id}": {
-      "schema": "#/backend/entities/RealTimeTraffic",
-      "description": "Real-time traffic snapshots."
+    "live_traffic/{id}": {
+      "schema": "#/backend/entities/LiveTraffic",
+      "description": "Live traffic flow segments."
     },
-    "alerts/{id}": {
-      "schema": "#/backend/entities/SmartAlert",
-      "description": "Automated system alerts."
-    },
-    "roles_admin/{adminId}": {
-      "schema": { "type": "object", "properties": {} },
-      "description": "Admin UIDs for write access."
+    "system_alerts/{id}": {
+      "schema": "#/backend/entities/SystemAlert",
+      "description": "Automated system-wide alerts."
     }
   }
 }

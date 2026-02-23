@@ -1,54 +1,57 @@
 
 'use client';
 
-import { collection, addDoc, serverTimestamp, query, orderBy, limit, getDocs } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { Firestore } from 'firebase/firestore';
 
 /**
- * Simulates real-time data ingestion for a Smart City system.
- * In a real app, this would be handled by Firebase Cloud Functions.
+ * Advanced Simulator: Mimics live API responses from OpenWeather and TomTom.
  */
 export async function simulateDataIngestion(db: Firestore) {
-  const aqi = Math.floor(Math.random() * 200);
-  const congestion = Math.floor(Math.random() * 100);
   const timestamp = new Date().toISOString();
-
-  // 1. Log Air Quality
-  await addDoc(collection(db, 'real_time_air_quality'), {
-    latitude: 40.7128 + (Math.random() - 0.5) * 0.01,
-    longitude: -74.0060 + (Math.random() - 0.5) * 0.01,
-    aqi,
-    pm2_5: aqi * 0.4,
-    pm10: aqi * 0.6,
+  
+  // 1. Air Quality Simulation (OpenWeather-like)
+  const aqi = Math.floor(Math.random() * 250); // 0-250 range
+  await addDoc(collection(db, 'live_air_quality'), {
+    latitude: 40.7128 + (Math.random() - 0.5) * 0.05,
+    longitude: -74.0060 + (Math.random() - 0.5) * 0.05,
+    aqi: aqi,
+    pm2_5: +(aqi * 0.45).toFixed(2),
+    pm10: +(aqi * 0.65).toFixed(2),
+    co: +(Math.random() * 1.5).toFixed(2),
+    no2: +(Math.random() * 0.5).toFixed(2),
     timestamp,
-    stationName: "Central Hub " + Math.floor(Math.random() * 5)
+    stationName: "Live Node " + (Math.floor(Math.random() * 8) + 1)
   });
 
-  // 2. Log Traffic
-  await addDoc(collection(db, 'real_time_traffic'), {
-    latitude: 40.7128 + (Math.random() - 0.5) * 0.01,
-    longitude: -74.0060 + (Math.random() - 0.5) * 0.01,
+  // 2. Traffic Simulation (TomTom-like)
+  const congestion = Math.floor(Math.random() * 100);
+  await addDoc(collection(db, 'live_traffic'), {
+    latitude: 40.7128 + (Math.random() - 0.5) * 0.05,
+    longitude: -74.0060 + (Math.random() - 0.5) * 0.05,
     congestion_index: congestion,
-    speed: Math.max(10, 60 - (congestion * 0.5)),
+    speed: Math.max(5, 75 - (congestion * 0.6)),
     timestamp,
-    roadName: "Highway " + (Math.floor(Math.random() * 10) + 1)
+    roadName: "Sector Grid " + String.fromCharCode(65 + Math.floor(Math.random() * 10))
   });
 
-  // 3. Generate Smart Alerts
+  // 3. Automated Alert Generation
   if (aqi > 150) {
-    await addDoc(collection(db, 'alerts'), {
+    await addDoc(collection(db, 'system_alerts'), {
       type: 'POLLUTION',
       severity: 'HIGH',
-      message: `Critical AQI level of ${aqi} detected in Central District.`,
+      value: aqi,
+      message: `CRITICAL: AQI ${aqi} exceeds safety threshold in residential zone.`,
       timestamp
     });
   }
 
-  if (congestion > 85) {
-    await addDoc(collection(db, 'alerts'), {
+  if (congestion > 80) {
+    await addDoc(collection(db, 'system_alerts'), {
       type: 'TRAFFIC',
       severity: 'HIGH',
-      message: `Gridlock alert: Traffic density exceeded 85% at Junction ${Math.floor(Math.random() * 50)}.`,
+      value: congestion,
+      message: `TRAFFIC ALERT: 80%+ gridlock detected on Main Arterial.`,
       timestamp
     });
   }
