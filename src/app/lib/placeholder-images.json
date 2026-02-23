@@ -1,0 +1,23 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "city-view",
+      "description": "Smart city skyline with traffic lights and clean air visualization",
+      "imageUrl": "https://picsum.photos/seed/urbanpulse/1200/800",
+      "imageHint": "smart city skyline"
+    },
+    {
+      "id": "traffic-monitoring",
+      "description": "Traffic monitoring cameras and data streams",
+      "imageUrl": "https://picsum.photos/seed/traffic/600/400",
+      "imageHint": "city traffic monitoring"
+    },
+    {
+      "id": "pollution-sensor",
+      "description": "Environmental sensor measuring air quality",
+      "imageUrl": "https://picsum.photos/seed/aqi/600/400",
+      "imageHint": "air quality sensor"
+    }
+  ]
+}
